@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Онлайн-Школа зі Зірочками</title>
+    <title>Онлайн-Школа зі Зірочками (JSONBin)</title>
     <style>
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -16,16 +16,7 @@
             justify-content: center;
             min-height: 100vh;
         }
-        .welcome-screen {
-            background: white;
-            padding: 40px;
-            border-radius: 16px;
-            text-align: center;
-            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
-            max-width: 400px;
-            width: 100%;
-        }
-        .card {
+        .welcome-screen, .card {
             background: white;
             padding: 30px;
             width: 100%;
@@ -73,11 +64,7 @@
             border: 4px solid transparent;
             overflow: hidden;
         }
-        .avatar-box img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
+        .avatar-box img { width: 100%; height: 100%; object-fit: cover; }
         .item-card, .homework-item {
             background: #f8f9fa;
             padding: 12px;
@@ -85,6 +72,17 @@
             border-radius: 8px;
             text-align: left;
             border-left: 4px solid #0984e3;
+        }
+        .chat-box {
+            background: #fff;
+            border: 1px solid #dfe6e9;
+            border-radius: 6px;
+            padding: 10px;
+            height: 120px;
+            overflow-y: auto;
+            margin-bottom: 10px;
+            text-align: left;
+            font-size: 13px;
         }
         .menu-btn {
             position: absolute;
@@ -128,56 +126,48 @@
             border-radius: 0;
             font-weight: normal;
         }
-        .menu-dropdown button:hover {
-            background: #f1f2f6;
-        }
+        .menu-dropdown button:hover { background: #f1f2f6; }
         .hidden { display: none; }
 
         .border-fire { border: 4px solid #ff4757 !important; box-shadow: 0 0 12px #ff4757; }
         .border-neon { border: 4px solid #2ed573 !important; box-shadow: 0 0 15px #2ed573, inset 0 0 10px #2ed573; }
         .border-space { border: 4px solid transparent !important; background: linear-gradient(white, white) padding-box, linear-gradient(45deg, #ff007f, #7928ca, #00dfd8) border-box !important; box-shadow: 0 0 15px #7928ca; }
+        .border-lightning { border: 4px solid #f1c40f !important; box-shadow: 0 0 12px #f1c40f; }
+        .border-ice { border: 4px solid #00d2d3 !important; box-shadow: 0 0 12px #00d2d3; }
+        .border-diamond { border: 4px solid #ffffff !important; box-shadow: 0 0 15px #74b9ff, inset 0 0 10px #ffffff; }
     </style>
 </head>
 <body>
 
-    <!-- Екран вітання та входу за поштою та паролем -->
     <div id="welcomeScreen" class="welcome-screen">
         <h1>👋 Онлайн-Школа</h1>
         <p>Введіть дані для входу:</p>
-        
         <input type="email" id="userEmailInput" placeholder="Ваша пошта" oninput="checkEmailOnInput()">
         <input type="text" id="userNameInput" placeholder="Ваше ім'я">
-        
         <input type="password" id="userPassInput" placeholder="Пароль учня">
         <button onclick="loginOrRegisterStudent()" style="background: #00b894;">Увійти / Зареєструватися</button>
-
         <hr style="margin: 20px 0; border: 0; border-top: 1px solid #dfe6e9;">
-
         <input type="password" id="loginPass" placeholder="Пароль вчителя">
         <button onclick="loginAsTeacher()" style="background: #2d3436;">Увійти як вчитель</button>
     </div>
 
-    <!-- Загальний контейнер учня з меню -->
     <div id="studentContainer" class="card hidden">
         <button class="menu-btn" onclick="toggleMenu()">☰</button>
         <div id="menuDropdown" class="menu-dropdown">
             <button onclick="switchTab('profile')">Профіль 👫</button>
             <button onclick="switchTab('leaderboard')">Рейтинг 🏆</button>
-            <button onclick="switchTab('homework')">Домашка 📝</button>
+            <button onclick="switchTab('homework')">Домашка & Чат 📝</button>
         </div>
 
-        <!-- 1. Вкладка: Профіль -->
         <div id="tabProfile">
             <div id="studentAvatar" class="avatar-box">👤</div>
             <h2 id="studentGreeting">Привіт, учню!</h2>
             <p>⭐ Зірочок: <span id="studentStars">0</span></p>
-
             <div class="item-card">
                 <b>🖼️ Змінити фото профілю:</b><br>
                 <input type="file" id="uploadAvatar" accept="image/*" onchange="handleImageUpload(event)" style="margin-top: 8px;">
             </div>
-
-            <h3>🛍️ Магазин крутих рамок</h3>
+            <h3>🛍️ Магазин рамок</h3>
             <div class="item-card">
                 <b>🔥 Вогняна рамка</b> - 100 зірочок <br>
                 <button onclick="previewBorder('fire')" style="background: #ff4757; margin-bottom: 5px;">👀 Подивитися</button>
@@ -194,107 +184,134 @@
                 <button onclick="buyBorder('space', 500)" style="background: #5f27cd; margin-top: 0;">Купити</button>
             </div>
             <div class="item-card">
-                <button onclick="previewBorder('none')" style="background: #636e72;">Скинути перегляд (звичайна)</button>
+                <b>⚡ Блискавка</b> - 150 зірочок <br>
+                <button onclick="previewBorder('lightning')" style="background: #f1c40f; color: black; margin-bottom: 5px;">👀 Подивитися</button>
+                <button onclick="buyBorder('lightning', 150)" style="background: #f39c12; margin-top: 0;">Купити</button>
+            </div>
+            <div class="item-card">
+                <b>🧊 Крижана</b> - 200 зірочок <br>
+                <button onclick="previewBorder('ice')" style="background: #00d2d3; margin-bottom: 5px;">👀 Подивитися</button>
+                <button onclick="buyBorder('ice', 200)" style="background: #01a3a4; margin-top: 0;">Купити</button>
+            </div>
+            <div class="item-card">
+                <b>💎 Діамантова</b> - 400 зірочок <br>
+                <button onclick="previewBorder('diamond')" style="background: #74b9ff; margin-bottom: 5px;">👀 Подивитися</button>
+                <button onclick="buyBorder('diamond', 400)" style="background: #0984e3; margin-top: 0;">Купити</button>
+            </div>
+            <div class="item-card">
+                <button onclick="previewBorder('none')" style="background: #636e72;">Скинути рамку</button>
             </div>
         </div>
 
-        <!-- 2. Вкладка: Рейтинг -->
         <div id="tabLeaderboard" class="hidden">
             <h2>🏆 Рейтинг учнів</h2>
             <div id="leaderboardList" style="text-align: left;"></div>
         </div>
 
-        <!-- 3. Вкладка: Домашка -->
         <div id="tabHomework" class="hidden">
             <h2>📝 Домашнє завдання</h2>
             <div id="studentTaskView" class="homework-item">Поки немає завдань.</div>
-
-            <button onclick="submitDone()" style="background: #00b894; margin-top: 15px;">✅ Виконано</button>
-            <p id="studentStatus" style="font-weight: bold; margin-top: 5px; color: #00b894;"></p>
+            <button onclick="submitDone()" style="background: #00b894; margin-top: 10px;">✅ Позначити як виконано</button>
+            
+            <h3 style="margin-top: 20px;">💬 Чат з вчителем</h3>
+            <div id="studentChatBox" class="chat-box"></div>
+            <input type="text" id="studentChatInput" placeholder="Написати вчителю...">
+            <button onclick="sendStudentMessage()">Надіслати повідомлення</button>
         </div>
 
         <button onclick="logout()" style="background: #d63031; margin-top: 20px;">Вийти</button>
     </div>
 
-    <!-- Кабінет Вчителя -->
     <div id="teacherCard" class="card hidden">
         <h2>📚 Кабінет Вчителя</h2>
-        
         <h3>📝 Створити завдання</h3>
         <textarea id="teacherTaskInput" placeholder="Введи завдання для учнів..."></textarea>
         <button onclick="postTeacherTask()">Опублікувати завдання</button>
-
-        <h3 style="margin-top: 20px;">👥 Список учнів та паролі</h3>
-        <div id="teacherStudentList"></div>
-
-        <h3 style="margin-top: 20px;">📥 Здані роботи (натиснули "Виконано")</h3>
+        
+        <h3 style="margin-top: 20px;">📥 Здані роботи та чати</h3>
         <div id="teacherSubmissions"></div>
-
-        <h3 style="margin-top: 20px;">⚙️ Налаштування</h3>
-        <label>Змінити пароль вчителя:</label>
-        <input type="text" id="newTeacherPass" placeholder="Новий пароль">
-        <button onclick="changePassword()">Зберегти новий пароль</button>
 
         <button onclick="logout()" style="background: #d63031; margin-top: 20px;">Вийти</button>
     </div>
 
 <script>
+    const BIN_ID = "6b13efd575de94618d450e30";
+    const API_KEY = "ТВІЙ_MASTER_KEY_ВІД_JSONBIN"; 
+
     let teacherPassword = "teacher83746nik1209736soloffdggk";
     let currentUser = "";
     
-    let savedDb = localStorage.getItem('schoolDb');
-    let db = savedDb ? JSON.parse(savedDb) : {
+    let db = {
         currentTask: "Поки немає завдань від вчителя.",
         students: {}, 
-        submissions: [] 
+        submissions: [],
+        chats: {}
     };
 
-    function saveToLocalStorage() {
-        localStorage.setItem('schoolDb', JSON.stringify(db));
-    }
-
-    function checkEmailOnInput() {
-        let emailInput = document.getElementById('userEmailInput').value.trim();
-        let nameInput = document.getElementById('userNameInput');
-
-        let foundUser = Object.keys(db.students).find(name => db.students[name].email === emailInput);
-        if (foundUser) {
-            nameInput.value = foundUser;
+    async function loadFromCloud() {
+        try {
+            let response = await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}/latest`, {
+                headers: { 'X-Master-Key': API_KEY }
+            });
+            let data = await response.json();
+            if (data && data.record) {
+                db = data.record;
+            }
+        } catch (e) {
+            console.error("Помилка завантаження бази даних:", e);
         }
     }
 
-    function loginOrRegisterStudent() {
+    async function saveToCloud() {
+        try {
+            await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Master-Key': API_KEY
+                },
+                body: JSON.stringify(db)
+            });
+        } catch (e) {
+            console.error("Помилка збереження бази даних:", e);
+        }
+    }
+
+    async function checkEmailOnInput() {
+        await loadFromCloud();
+        let emailInput = document.getElementById('userEmailInput').value.trim();
+        let nameInput = document.getElementById('userNameInput');
+        let foundUser = Object.keys(db.students || {}).find(name => db.students[name].email === emailInput);
+        if (foundUser) nameInput.value = foundUser;
+    }
+
+    async function loginOrRegisterStudent() {
+        await loadFromCloud();
         let email = document.getElementById('userEmailInput').value.trim();
         let name = document.getElementById('userNameInput').value.trim();
         let password = document.getElementById('userPassInput').value.trim();
 
         if (!email || !name || !password) {
-            alert("Будь ласка, заповніть пошту, ім'я та пароль!");
+            alert("Заповніть пошту, ім'я та пароль!");
             return;
         }
 
-        if (!db.students[name]) {
-            db.students[name] = { 
-                stars: 0, 
-                border: 'none', 
-                email: email, 
-                password: password, 
-                avatar: '' 
-            };
-            saveToLocalStorage();
-            currentUser = name;
-            startStudentSession();
-        } else {
-            let student = db.students[name];
-            if (student.password === password) {
-                student.email = email;
-                saveToLocalStorage();
-                currentUser = name;
-                startStudentSession();
-            } else {
-                alert("Невірний пароль для цього учня!");
+        if (!db.students) db.students = {};
+        if (!db.chats) db.chats = {};
+
+        if (db.students[name]) {
+            if (db.students[name].password !== password) {
+                alert("Невірний пароль учня!");
+                return;
             }
+        } else {
+            db.students[name] = { stars: 0, border: 'none', email: email, password: password, avatar: '' };
+            db.chats[name] = [];
+            await saveToCloud();
         }
+        
+        currentUser = name;
+        startStudentSession();
     }
 
     function startStudentSession() {
@@ -304,9 +321,10 @@
         switchTab('profile');
     }
 
-    function loginAsTeacher() {
+    async function loginAsTeacher() {
         let pass = document.getElementById('loginPass').value.trim();
-        if (pass === teacherPassword) {
+        if (pass === teacherPassword && pass !== "") {
+            await loadFromCloud();
             document.getElementById('welcomeScreen').classList.add('hidden');
             document.getElementById('teacherCard').classList.remove('hidden');
             renderTeacherPanel();
@@ -315,81 +333,106 @@
         }
     }
 
+    function logout() {
+        currentUser = "";
+        document.getElementById('studentContainer').classList.add('hidden');
+        document.getElementById('teacherCard').classList.add('hidden');
+        document.getElementById('welcomeScreen').classList.remove('hidden');
+        document.getElementById('userEmailInput').value = "";
+        document.getElementById('userNameInput').value = "";
+        document.getElementById('userPassInput').value = "";
+        document.getElementById('loginPass').value = "";
+    }
+
     function toggleMenu() {
         let menu = document.getElementById('menuDropdown');
         menu.style.display = menu.style.display === 'flex' ? 'none' : 'flex';
     }
 
-    function switchTab(tabName) {
+    async function switchTab(tabName) {
+        await loadFromCloud();
         document.getElementById('tabProfile').classList.add('hidden');
         document.getElementById('tabLeaderboard').classList.add('hidden');
         document.getElementById('tabHomework').classList.add('hidden');
 
-        if (tabName === 'profile') {
-            document.getElementById('tabProfile').classList.remove('hidden');
-            updateStudentUI();
-        }
+        if (tabName === 'profile') document.getElementById('tabProfile').classList.remove('hidden');
         if (tabName === 'leaderboard') {
             document.getElementById('tabLeaderboard').classList.remove('hidden');
             renderLeaderboard();
         }
-        if (tabName === 'homework') document.getElementById('tabHomework').classList.remove('hidden');
-
+        if (tabName === 'homework') {
+            document.getElementById('tabHomework').classList.remove('hidden');
+            renderStudentChat();
+            updateStudentUI();
+        }
         document.getElementById('menuDropdown').style.display = 'none';
     }
 
-    function postTeacherTask() {
+    async function postTeacherTask() {
         let text = document.getElementById('teacherTaskInput').value.trim();
         if (text) {
             db.currentTask = text;
             db.submissions = []; 
-            saveToLocalStorage();
-            alert("Завдання успішно опубліковано!");
+            await saveToCloud();
+            alert("Завдання опубліковано для всього класу!");
             document.getElementById('teacherTaskInput').value = "";
+            renderTeacherPanel();
         }
     }
 
-    function submitDone() {
-        let alreadySent = db.submissions.some(sub => sub.student === currentUser && sub.task === db.currentTask);
-        if (alreadySent) {
-            document.getElementById('studentStatus').innerText = "⚠️ Ви вже надіслали цю роботу!";
-            return;
+    async function submitDone() {
+        await loadFromCloud();
+        if (!db.submissions) db.submissions = [];
+        if (!db.submissions.some(sub => sub.student === currentUser)) {
+            db.submissions.push({ student: currentUser, task: db.currentTask });
+            await saveToCloud();
+            alert("Роботу надіслано вчителю!");
+        } else {
+            alert("Ви вже надіслали роботу!");
         }
+    }
 
-        db.submissions.push({ student: currentUser, task: db.currentTask });
-        saveToLocalStorage();
-        document.getElementById('studentStatus').innerText = "✨ Роботу надіслано вчителю!";
+    async function sendStudentMessage() {
+        let text = document.getElementById('studentChatInput').value.trim();
+        if (!text) return;
+        await loadFromCloud();
+        if (!db.chats) db.chats = {};
+        if (!db.chats[currentUser]) db.chats[currentUser] = [];
+        db.chats[currentUser].push({ sender: currentUser, text: text });
+        await saveToCloud();
+        document.getElementById('studentChatInput').value = "";
+        renderStudentChat();
+    }
+
+    function renderStudentChat() {
+        let chatBox = document.getElementById('studentChatBox');
+        let messages = (db.chats && db.chats[currentUser]) || [];
+        chatBox.innerHTML = messages.map(m => `<b>${m.sender}:</b> ${m.text}`).join('<br>') || "Немає повідомлень.";
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    async function sendTeacherMessage(studentName) {
+        let text = document.getElementById(`teacher-msg-${studentName}`).value.trim();
+        if (!text) return;
+        await loadFromCloud();
+        if (!db.chats[studentName]) db.chats[studentName] = [];
+        db.chats[studentName].push({ sender: "Вчитель", text: text });
+        await saveToCloud();
+        renderTeacherPanel();
     }
 
     function updateStudentUI() {
+        if (!currentUser || !db.students || !db.students[currentUser]) return;
         document.getElementById('studentGreeting').innerText = `Привіт, ${currentUser}!`;
         document.getElementById('studentStars').innerText = db.students[currentUser].stars;
         document.getElementById('studentTaskView').innerText = db.currentTask;
         
         let av = document.getElementById('studentAvatar');
         let avatarData = db.students[currentUser].avatar;
-        
-        if (avatarData) {
-            av.innerHTML = `<img src="${avatarData}" alt="Avatar">`;
-        } else {
-            av.innerHTML = `👤`;
-        }
+        av.innerHTML = avatarData ? `<img src="${avatarData}" alt="Avatar">` : `👤`;
 
         applyBorderClass(db.students[currentUser].border);
-    }
-
-    function handleImageUpload(event) {
-        let file = event.target.files[0];
-        if (file) {
-            let reader = new FileReader();
-            reader.onload = function(e) {
-                db.students[currentUser].avatar = e.target.result;
-                saveToLocalStorage();
-                updateStudentUI();
-                alert("Фото профілю успішно оновлено!");
-            }
-            reader.readAsDataURL(file);
-        }
+        renderStudentChat();
     }
 
     function applyBorderClass(borderType) {
@@ -399,115 +442,53 @@
         if (borderType === 'fire') av.classList.add('border-fire');
         else if (borderType === 'neon') av.classList.add('border-neon');
         else if (borderType === 'space') av.classList.add('border-space');
+        else if (borderType === 'lightning') av.classList.add('border-lightning');
+        else if (borderType === 'ice') av.classList.add('border-ice');
+        else if (borderType === 'diamond') av.classList.add('border-diamond');
     }
 
     function previewBorder(type) {
         applyBorderClass(type);
     }
 
-    function buyBorder(type, cost) {
+    async function handleImageUpload(event) {
+        let file = event.target.files[0];
+        if (file) {
+            let reader = new FileReader();
+            reader.onload = async function(e) {
+                await loadFromCloud();
+                db.students[currentUser].avatar = e.target.result;
+                await saveToCloud();
+                updateStudentUI();
+            }
+            reader.readAsDataURL(file);
+        }
+    }
+
+    async function buyBorder(type, cost) {
+        await loadFromCloud();
         if (db.students[currentUser].stars >= cost) {
             db.students[currentUser].stars -= cost;
             db.students[currentUser].border = type;
-            saveToLocalStorage();
-            alert("Вітаємо з покупкою крутої рамки!");
+            await saveToCloud();
             updateStudentUI();
+            alert("Покупка успішна!");
         } else {
             alert("Недостатньо зірочок!");
         }
     }
 
     function renderLeaderboard() {
-        let listDiv = document.getElementById('leaderboardList');
-        let html = "";
-        let sorted = Object.entries(db.students).sort((a, b) => b[1].stars - a[1].stars);
-        
-        sorted.forEach(([name, data], index) => {
-            html += `<div class="homework-item">${index + 1}. <b>${name}</b> — ⭐ ${data.stars} зірочок</div>`;
-        });
-        listDiv.innerHTML = html || "Поки немає учнів у рейтингу.";
+        let sorted = Object.entries(db.students || {}).sort((a, b) => b[1].stars - a[1].stars);
+        document.getElementById('leaderboardList').innerHTML = sorted.map(([name, data], i) => 
+            `<div class="homework-item">${i + 1}. <b>${name}</b> — ⭐ ${data.stars}</div>`).join('') || "Поки порожньо.";
     }
 
     function renderTeacherPanel() {
-        let studentListDiv = document.getElementById('teacherStudentList');
-        let studentsEntries = Object.entries(db.students);
-        
-        if (studentsEntries.length === 0) {
-            studentListDiv.innerHTML = "<p>Поки немає зареєстрованих учнів.</p>";
-        } else {
-            let studentsHtml = "";
-            studentsEntries.forEach(([name, data]) => {
-                studentsHtml += `<div class="homework-item">
-                    <b>Ім'я:</b> ${name} <br>
-                    <b>Пошта:</b> ${data.email || 'Не вказана'} <br>
-                    <b>Пароль:</b> <span style="background: #dfe6e9; padding: 2px 6px; border-radius: 4px;">${data.password}</span>
-                    <button onclick="deleteStudent('${name}')" style="background: #d63031; margin-top: 10px;">🗑️ Видалити акаунт</button>
-                </div>`;
-            });
-            studentListDiv.innerHTML = studentsHtml;
-        }
-
         let div = document.getElementById('teacherSubmissions');
-        if (db.submissions.length === 0) {
-            div.innerHTML = "<p>Поки немає виконаних робіт.</p>";
-            return;
-        }
-        let html = "";
-        db.submissions.forEach((sub, index) => {
-            html += `<div class="homework-item">
+        let submissions = db.submissions || [];
+        div.innerHTML = submissions.length ? submissions.map((sub, i) => `
+            <div class="homework-item">
                 <b>Учень:</b> ${sub.student} <br>
                 <b>Завдання:</b> ${sub.task} <br>
-                <label style="font-size: 13px; margin-top: 5px; display: block;">Скільки зірочок дати за це завдання:</label>
-                <input type="number" id="stars-${index}" value="5" style="width: 100%; margin: 5px 0;">
-                <button onclick="rewardStudent('${sub.student}', ${index})">Нарахувати зірочки</button>
-            </div>`;
-        });
-        div.innerHTML = html;
-    }
-
-    function deleteStudent(studentName) {
-        if (confirm(`Ви впевнені, що хочете видалити акаунт учня ${studentName}?`)) {
-            delete db.students[studentName];
-            db.submissions = db.submissions.filter(sub => sub.student !== studentName);
-            saveToLocalStorage();
-            alert(`Акаунт учня ${studentName} успішно видалено!`);
-            renderTeacherPanel();
-        }
-    }
-
-    function rewardStudent(studentName, index) {
-        let count = parseInt(document.getElementById(`stars-${index}`).value) || 0;
-        if (db.students[studentName]) {
-            db.students[studentName].stars += count;
-        }
-        db.submissions.splice(index, 1);
-        saveToLocalStorage();
-        alert(`Успішно нараховано ${count} зірочок учню ${studentName}!`);
-        renderTeacherPanel();
-    }
-
-    function changePassword() {
-        let newPass = document.getElementById('newTeacherPass').value.trim();
-        if (newPass) {
-            teacherPassword = newPass;
-            alert("Пароль вчителя успішно змінено!");
-            document.getElementById('newTeacherPass').value = "";
-        }
-    }
-
-    function logout() {
-        document.getElementById('studentContainer').classList.add('hidden');
-        document.getElementById('teacherCard').classList.add('hidden');
-        document.getElementById('welcomeScreen').classList.remove('hidden');
-        document.getElementById('userNameInput').value = "";
-        document.getElementById('userEmailInput').value = "";
-        document.getElementById('userPassInput').value = "";
-        document.getElementById('loginPass').value = "";
-        document.getElementById('studentStatus').innerText = "";
-        document.getElementById('uploadAvatar').value = "";
-        currentUser = "";
-    }
-</script>
-
-</body>
-</html>
+                <input type="n
